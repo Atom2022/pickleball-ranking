@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>匹克球季度双打赛事积分排名</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #4895ef;
+            --success-color: #4cc9f0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --gray-color: #6c757d;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark-color);
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: var(--gray-color);
+            font-size: 1.2rem;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+        
+        @media (min-width: 900px) {
+            .dashboard {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 25px;
+            transition: var(--transition);
+        }
+        
+        .card:hover {
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            display: flex;
+            align-items: center;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            transition: var(--transition);
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+        
+        .team-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        @media (max-width: 600px) {
+            .team-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .team-box {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .team-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--secondary-color);
+            text-align: center;
+        }
+        
+        .score-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        
+        .score-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .score-input input {
+            width: 60px;
+            text-align: center;
+        }
+        
+        .vs {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--gray-color);
+            margin: 0 10px;
+        }
+        
+        .btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+            display: inline-block;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        
+        .btn-share {
+            background: var(--success-color);
+        }
+        
+        .btn-share:hover {
+            background: #3ab0e0;
+        }
+        
+        .btn-reset {
+            background: #e63946;
+            margin-top: 15px;
+        }
+        
+        .btn-reset:hover {
+            background: #c1121f;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 500;
+        }
+        
+        tr:hover {
+            background-color: #f5f7ff;
+        }
+        
+        .rank-badge {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            color: white;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .rank-1 {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #333;
+        }
+        
+        .rank-2 {
+            background: linear-gradient(135deg, #C0C0C0, #A9A9A9);
+            color: #333;
+        }
+        
+        .rank-3 {
+            background: linear-gradient(135deg, #CD7F32, #A0522D);
+            color: #fff;
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin-top: 20px;
+        }
+        
+        .match-history {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        
+        .match-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .match-item:last-child {
+            border-bottom: none;
+        }
+        
+        .match-date {
+            color: var(--gray-color);
+            font-size: 0.9rem;
+        }
+        
+        .match-score {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .share-section {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f7ff;
+            border-radius: var(--border-radius);
+            border: 1px dashed var(--accent-color);
+        }
+        
+        .share-url {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            background: white;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            color: var(--dark-color);
+            padding: 15px 25px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        .toast.success {
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .toast.error {
+            border-left: 4px solid #e63946;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(67, 97, 238, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary-color);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: var(--gray-color);
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .card {
+                padding: 20px 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏆 匹克球季度双打赛事积分排名</h1>
+            <p class="subtitle">实时更新个人排名 | 赛季积分统计 | 比赛记录管理</p>
+        </header>
+        
+        <div class="dashboard">
+            <div class="card">
+                <h2 class="card-title">📝 录入比赛记录</h2>
+                <div class="form-group">
+                    <div class="team-container">
+                        <div class="team-box">
+                            <div class="team-title">队伍 A</div>
+                            <div class="form-group">
+                                <label for="player1">队员 1</label>
+                                <input type="text" id="player1" placeholder="输入队员姓名">
+                            </div>
+                            <div class="form-group">
+                                <label for="player2">队员 2</label>
+                                <input type="text" id="player2" placeholder="输入队员姓名">
+                            </div>
+                        </div>
+                        <div class="team-box">
+                            <div class="team-title">队伍 B</div>
+                            <div class="form-group">
+                                <label for="player3">队员 1</label>
+                                <input type="text" id="player3" placeholder="输入队员姓名">
+                            </div>
+                            <div class="form-group">
+                                <label for="player4">队员 2</label>
+                                <input type="text" id="player4" placeholder="输入队员姓名">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="match-date">比赛日期</label>
+                        <input type="date" id="match-date">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>比赛比分</label>
+                        <div class="score-container">
+                            <div class="score-input">
+                                <input type="number" id="score-a" min="0" placeholder="0">
+                                <span class="vs">:</span>
+                                <input type="number" id="score-b" min="0" placeholder="0">
+                            </div>
+                        </div>
+                        <small>示例：2 : 1（三局二胜制）</small>
+                    </div>
+                    
+                    <button id="submit-match" class="btn">提交比赛记录</button>
+                    <button id="reset-data" class="btn btn-reset">重置所有数据（测试用）</button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">📊 实时积分排名</h2>
+                <div class="chart-container">
+                    <canvas id="rankChart"></canvas>
+                </div>
+                <div class="table-container">
+                    <table id="rankings-table">
+                        <thead>
+                            <tr>
+                                <th>排名</th>
+                                <th>球员姓名</th>
+                                <th>总积分</th>
+                                <th>胜场</th>
+                                <th>负场</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Rankings will be inserted here dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="share-section">
+                    <h3>🔗 分享实时排名</h3>
+                    <p>复制下面的链接分享给他人，手机端点击即可查看实时排名</p>
+                    <input type="text" class="share-url" id="share-url" value="" readonly>
+                    <button id="copy-link" class="btn btn-share">复制分享链接</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card" style="margin-top: 25px;">
+            <h2 class="card-title">📜 比赛记录</h2>
+            <div class="match-history" id="match-history">
+                <!-- Match history will be inserted here dynamically -->
+            </div>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>正在更新排名数据...</p>
+        </div>
+        
+        <footer>
+            <p>匹克球季度双打赛事积分排名系统 &copy; 2026 | 积分规则：胜场3分，负场1分，爆冷胜额外+1分</p>
+        </footer>
+    </div>
+    
+    <div class="toast" id="toast">
+        <span class="toast-icon"></span>
+        <span class="toast-message"></span>
+    </div>
+
+    <script>
+        // DOM Elements
+        const submitMatchBtn = document.getElementById('submit-match');
+        const resetDataBtn = document.getElementById('reset-data');
+        const copyLinkBtn = document.getElementById('copy-link');
+        const shareUrlInput = document.getElementById('share-url');
+        const matchHistoryEl = document.getElementById('match-history');
+        const rankingsTableBody = document.querySelector('#rankings-table tbody');
+        const loadingEl = document.getElementById('loading');
+        const toastEl = document.getElementById('toast');
+        
+        // Set today's date as default
+        document.getElementById('match-date').valueAsDate = new Date();
+        
+        // Set share URL to current page URL
+        shareUrlInput.value = window.location.href;
+        
+        // Initialize data storage (using localStorage for this demo)
+        let players = JSON.parse(localStorage.getItem('pickleballPlayers')) || {};
+        let matches = JSON.parse(localStorage.getItem('pickleballMatches')) || [];
+        
+        // Initialize the chart
+        const ctx = document.getElementById('rankChart').getContext('2d');
+        let rankChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: '积分',
+                    data: [],
+                    backgroundColor: 'rgba(67, 97, 238, 0.7)',
+                    borderColor: 'rgba(67, 97, 238, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: '积分'
+                        }
+                    }
+                },
+                plugins: {
+                    title: {
+                        display: true,
+                        text: '球员积分排名'
+                    }
+                }
+            }
+        });
+        
+        // Initialize the app
+        updateRankings();
+        renderMatchHistory();
+        
+        // Event Listeners
+        submitMatchBtn.addEventListener('click', submitMatch);
+        resetDataBtn.addEventListener('click', resetData);
+        copyLinkBtn.addEventListener('click', copyShareLink);
+        
+        // Functions
+        function submitMatch() {
+            // Get input values IMMEDIATELY (before any async operation)
+            const player1 = document.getElementById('player1').value.trim();
+            const player2 = document.getElementById('player2').value.trim();
+            const player3 = document.getElementById('player3').value.trim();
+            const player4 = document.getElementById('player4').value.trim();
+            const scoreA = parseInt(document.getElementById('score-a').value) || 0;
+            const scoreB = parseInt(document.getElementById('score-b').value) || 0;
+            const matchDate = document.getElementById('match-date').value;
+            
+            // Validate inputs
+            if (!player1 || !player2 || !player3 || !player4) {
+                showToast('请填写所有队员姓名', 'error');
+                return;
+            }
+            
+            if (scoreA === 0 && scoreB === 0) {
+                showToast('请填写比赛比分', 'error');
+                return;
+            }
+            
+            if (!matchDate) {
+                showToast('请选择比赛日期', 'error');
+                return;
+            }
+            
+            if (scoreA === scoreB) {
+                showToast('比赛不能是平局，请检查比分', 'error');
+                return;
+            }
+            
+            // Determine winner and loser based on score
+            let winningTeam, losingTeam;
+            let winningScore, losingScore;
+            let winnerTeamLabel; // 'A' or 'B'
+            
+            if (scoreA > scoreB) {
+                winningTeam = [player1, player2];
+                losingTeam = [player3, player4];
+                winningScore = scoreA;
+                losingScore = scoreB;
+                winnerTeamLabel = 'A';
+            } else {
+                winningTeam = [player3, player4];
+                losingTeam = [player1, player2];
+                winningScore = scoreB;
+                losingScore = scoreA;
+                winnerTeamLabel = 'B';
+            }
+            
+            // Capture ORIGINAL team compositions and scores for record
+            const originalTeamA = [player1, player2];
+            const originalTeamB = [player3, player4];
+            
+            // Show loading
+            loadingEl.style.display = 'block';
+            
+            // Process match with captured data (no DOM access inside)
+            setTimeout(() => {
+                processMatch(
+                    winningTeam, 
+                    losingTeam, 
+                    winningScore, 
+                    losingScore, 
+                    matchDate,
+                    originalTeamA,
+                    originalTeamB,
+                    scoreA,
+                    scoreB,
+                    winnerTeamLabel
+                );
+                
+                loadingEl.style.display = 'none';
+                
+                // Clear form AFTER processing
+                document.getElementById('player1').value = '';
+                document.getElementById('player2').value = '';
+                document.getElementById('player3').value = '';
+                document.getElementById('player4').value = '';
+                document.getElementById('score-a').value = '';
+                document.getElementById('score-b').value = '';
+                document.getElementById('match-date').valueAsDate = new Date();
+                
+                showToast('比赛记录已成功提交！', 'success');
+            }, 300);
+        }
+        
+        function processMatch(
+            winningTeam, 
+            losingTeam, 
+            winningScore, 
+            losingScore, 
+            matchDate,
+            originalTeamA,
+            originalTeamB,
+            originalScoreA,
+            originalScoreB,
+            winnerTeamLabel
+        ) {
+            // Get current scores for all players before updating
+            const winningTeamScores = winningTeam.map(player => players[player] ? players[player].score : 0);
+            const losingTeamScores = losingTeam.map(player => players[player] ? players[player].score : 0);
+            
+            // Calculate total scores for each team before the match
+            const winningTeamTotal = winningTeamScores.reduce((a, b) => a + b, 0);
+            const losingTeamTotal = losingTeamScores.reduce((a, b) => a + b, 0);
+            
+            // Add players if they don't exist
+            [...winningTeam, ...losingTeam].forEach(player => {
+                if (!players[player]) {
+                    players[player] = { 
+                        name: player, 
+                        score: 0, 
+                        wins: 0, 
+                        losses: 0,
+                        matches: []
+                    };
+                }
+            });
+            
+            // Update scores: winning team gets 3 points each
+            winningTeam.forEach(player => {
+                players[player].score += 3;
+                players[player].wins += 1;
+            });
+            
+            // Update scores: losing team gets 1 point each
+            losingTeam.forEach(player => {
+                players[player].score += 1;
+                players[player].losses += 1;
+            });
+            
+            // Check for upset bonus: if winning team had lower total score before match
+            if (winningTeamTotal < losingTeamTotal) {
+                winningTeam.forEach(player => {
+                    players[player].score += 1; // Bonus point for upset victory
+                });
+            }
+            
+            // Create match record using CAPTURED original data (critical fix)
+            const matchRecord = {
+                id: Date.now(),
+                teamA: originalTeamA,
+                teamB: originalTeamB,
+                scoreA: originalScoreA,
+                scoreB: originalScoreB,
+                winner: winnerTeamLabel,
+                date: matchDate,
+                upset: winningTeamTotal < losingTeamTotal
+            };
+            
+            // Add match to history
+            matches.unshift(matchRecord);
+            
+            // Save to localStorage
+            localStorage.setItem('pickleballPlayers', JSON.stringify(players));
+            localStorage.setItem('pickleballMatches', JSON.stringify(matches));
+            
+            // Update UI
+            updateRankings();
+            renderMatchHistory();
+        }
+        
+        function updateRankings() {
+            // Sort players by score (descending)
+            const sortedPlayers = Object.values(players).sort((a, b) => b.score - a.score);
+            
+            // Clear table
+            rankingsTableBody.innerHTML = '';
+            
+            // Update chart data
+            const chartLabels = [];
+            const chartData = [];
+            
+            // Populate table and chart data
+            sortedPlayers.forEach((player, index) => {
+                const rank = index + 1;
+                const rankClass = rank <= 3 ? `rank-${rank}` : '';
+                
+                // Add row to table
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><span class="rank-badge ${rankClass}">${rank}</span></td>
+                    <td>${player.name}</td>
+                    <td><strong>${player.score}</strong></td>
+                    <td>${player.wins}</td>
+                    <td>${player.losses}</td>
+                `;
+                rankingsTableBody.appendChild(row);
+                
+                // Add data for chart
+                chartLabels.push(player.name);
+                chartData.push(player.score);
+            });
+            
+            // Update chart
+            rankChart.data.labels = chartLabels.slice(0, 10); // Show top 10 in chart
+            rankChart.data.datasets[0].data = chartData.slice(0, 10);
+            rankChart.update();
+        }
+        
+        function renderMatchHistory() {
+            matchHistoryEl.innerHTML = '';
+            
+            if (matches.length === 0) {
+                matchHistoryEl.innerHTML = '<p style="text-align: center; color: #888; padding: 20px;">暂无比赛记录</p>';
+                return;
+            }
+            
+            matches.forEach(match => {
+                // SAFETY CHECK: Ensure team arrays exist and have members
+                if (!match.teamA || !match.teamB || match.teamA.length < 2 || match.teamB.length < 2) {
+                    console.warn('Invalid match record skipped:', match);
+                    return;
+                }
+                
+                const matchDate = new Date(match.date);
+                const formattedDate = `${matchDate.getFullYear()}.${matchDate.getMonth() + 1}.${matchDate.getDate()}`;
+                
+                const teamANames = `${match.teamA[0]} & ${match.teamA[1]}`;
+                const teamBNames = `${match.teamB[0]} & ${match.teamB[1]}`;
+                const scoreDisplay = `${match.scoreA}:${match.scoreB}`;
+                
+                const matchItem = document.createElement('div');
+                matchItem.className = 'match-item';
+                matchItem.innerHTML = `
+                    <div>
+                        <div><strong>${teamANames}</strong> vs <strong>${teamBNames}</strong></div>
+                        <div class="match-date">${formattedDate}</div>
+                    </div>
+                    <div class="match-score">${scoreDisplay} ${match.winner === 'A' ? '🏆' : ''}</div>
+                `;
+                
+                if (match.upset) {
+                    matchItem.innerHTML += `<div style="color: #e63946; font-weight: bold; margin-top: 5px;">爆冷胜 +1分</div>`;
+                }
+                
+                matchHistoryEl.appendChild(matchItem);
+            });
+        }
+        
+        function copyShareLink() {
+            shareUrlInput.select();
+            document.execCommand('copy');
+            showToast('分享链接已复制到剪贴板！', 'success');
+        }
+        
+        function resetData() {
+            if (confirm('确定要重置所有数据吗？此操作不可恢复！')) {
+                localStorage.removeItem('pickleballPlayers');
+                localStorage.removeItem('pickleballMatches');
+                players = {};
+                matches = [];
+                updateRankings();
+                renderMatchHistory();
+                showToast('所有数据已重置！', 'success');
+            }
+        }
+        
+        function showToast(message, type = 'success') {
+            toastEl.className = `toast ${type} show`;
+            toastEl.querySelector('.toast-message').textContent = message;
+            
+            if (type === 'success') {
+                toastEl.querySelector('.toast-icon').innerHTML = '✅';
+            } else {
+                toastEl.querySelector('.toast-icon').innerHTML = '❌';
+            }
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                toastEl.classList.remove('show');
+            }, 3000);
+        }
+        
+        // For demo purposes, add some sample data on first load if no data exists
+        if (Object.keys(players).length === 0 && matches.length === 0) {
+            // Add sample players
+            players = {
+                "李润睿": { name: "李润睿", score: 12, wins: 4, losses: 1, matches: [] },
+                "田旭辉": { name: "田旭辉", score: 10, wins: 3, losses: 2, matches: [] },
+                "陈端静": { name: "陈端静", score: 9, wins: 3, losses: 1, matches: [] },
+                "李亚利": { name: "李亚利", score: 8, wins: 2, losses: 3, matches: [] },
+                "王小明": { name: "王小明", score: 7, wins: 2, losses: 2, matches: [] },
+                "张大伟": { name: "张大伟", score: 6, wins: 2, losses: 1, matches: [] },
+                "刘芳芳": { name: "刘芳芳", score: 5, wins: 1, losses: 3, matches: [] },
+                "赵志强": { name: "赵志强", score: 4, wins: 1, losses: 2, matches: [] }
+            };
+            
+            // Add sample matches
+            matches = [
+                {
+                    id: 1,
+                    teamA: ["李润睿", "田旭辉"],
+                    teamB: ["陈端静", "李亚利"],
+                    scoreA: 2,
+                    scoreB: 1,
+                    winner: "A",
+                    date: "2026-02-25",
+                    upset: false
+                },
+                {
+                    id: 2,
+                    teamA: ["陈端静", "张大伟"],
+                    teamB: ["李润睿", "刘芳芳"],
+                    scoreA: 2,
+                    scoreB: 0,
+                    winner: "A",
+                    date: "2026-03-10",
+                    upset: true
+                },
+                {
+                    id: 3,
+                    teamA: ["王小明", "赵志强"],
+                    teamB: ["田旭辉", "李亚利"],
+                    scoreA: 1,
+                    scoreB: 2,
+                    winner: "B",
+                    date: "2026-03-15",
+                    upset: false
+                }
+            ];
+            
+            localStorage.setItem('pickleballPlayers', JSON.stringify(players));
+            localStorage.setItem('pickleballMatches', JSON.stringify(matches));
+            updateRankings();
+            renderMatchHistory();
+        }
+    </script>
+</body>
+</html>
